@@ -1,0 +1,19 @@
+{
+  "syncedAt": "2026-11-08T08:39:46.303Z",
+  "lila": {
+    "repo": "lichess-org/lila",
+    "commit": "b86a4c2b1de3204177cb31f93e68c8c051456dbe",
+    "used": [
+      "public/piece"
+    ]
+  },
+  "chessOpenings": {
+    "repo": "lichess-org/chess-openings",
+    "commit": "3ba6b20d31b2e6125cb0e6a2e792f400717d9d39"
+  },
+  "npm": {
+    "@lichess-org/chessground": "10.1.1",
+    "chessops": "0.15.1",
+    "stockfish": "19.0.1"
+  }
+}
