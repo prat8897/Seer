@@ -37,8 +37,8 @@ describe('vision', () => {
   it('SEE: equal pawn trade is 0, queen takes defended pawn is negative', () => {
     const a = newGame('4k3/8/3p4/4p3/3P4/8/8/4K3 w - - 0 1');
     expect(Math.abs(see(a.board, sq('d4'), sq('e5')))).toBeLessThan(0.001);
-    const b = newGame('4k3/8/3p4/4p3/8/8/8/3QK3 w - - 0 1');
-    expect(see(b.board, sq('d1'), sq('d6'))).toBeLessThan(0.0001);
+    const b = newGame('4k3/2p5/3p4/8/8/8/8/3QK3 w - - 0 1');
+    expect(see(b.board, sq('d1'), sq('d6'))).toBeLessThan(-7);
   });
   it('SEE counts x-ray batteries', () => {
     // two rooks vs one defender: Rxd5 wins pawn  (rook backed by rook)
