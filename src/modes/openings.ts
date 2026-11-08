@@ -37,6 +37,7 @@ export function createOpeningsMode(): Mode & { app?: App } {
 
   const render = () => {
     const slot = document.getElementById('slot-mode'); if (!slot) return;
+    document.getElementById('app')!.dataset.sub = sub;
     const list = results();
     const pct = line.length ? Math.round((idx / line.length) * 100) : 0;
     const sans = app.plies.map((p) => p.san);

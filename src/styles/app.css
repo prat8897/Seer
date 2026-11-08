@@ -167,3 +167,4 @@ svg.vision{transition:opacity .2s}
 
 #app[data-mode=drill] #card-cands,#app[data-mode=drill] #card-explain,#app[data-mode=drill] #card-game,#app[data-mode=drill] .evalbar{display:none}
 #app[data-mode=openings] #setup{display:none}
+#app[data-mode=openings][data-sub=drill] #card-cands{display:none}
