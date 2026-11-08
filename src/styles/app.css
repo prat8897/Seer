@@ -49,7 +49,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .board-wrap{position:relative;width:var(--board);height:var(--board);border-radius:10px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08),0 0 0 8px #14110d,0 0 0 9px rgba(230,185,77,.25);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cg-host{position:absolute;inset:0;border-radius:6px;overflow:hidden}
 .cg-host #board{width:100%;height:100%}.cg-host .cg-wrap{width:100%;height:100%}
-cg-board{background-image:repeating-conic-gradient(var(--sq-dark) 0 25%,var(--sq-light) 0 50%);background-size:25% 25%;background-position:0 0;background-color:var(--sq-light);box-shadow:inset 0 0 40px rgba(60,30,0,.25)}
+/* specificity beats chessground.base.css (background-size: cover) */
+.cg-host cg-board{background-image:repeating-conic-gradient(var(--sq-dark) 0 25%,var(--sq-light) 0 50%);background-size:25% 25%;background-position:0 0;background-color:var(--sq-light);box-shadow:inset 0 0 40px rgba(60,30,0,.25)}
 .theme-slate{--sq-light:#b7c2d8;--sq-dark:#5f6f90}
 .cg-wrap coords{font-weight:700;font-size:11px;opacity:.75}
 .cg-wrap coords.ranks{right:auto;left:3px;top:2px}
@@ -160,3 +161,9 @@ input[type=range]{accent-color:var(--gold)}
 .board-wrap.futures-on cg-board piece{opacity:0;transition:opacity .2s}
 .board-wrap.futures-on svg.vision{opacity:.12;transition:opacity .2s}
 svg.vision{transition:opacity .2s}
+
+.blind #card-cands,.blind #card-radar,.blind #card-explain{display:none}
+.blind .evalbar{visibility:hidden}
+
+#app[data-mode=drill] #card-cands,#app[data-mode=drill] #card-explain,#app[data-mode=drill] #card-game,#app[data-mode=drill] .evalbar{display:none}
+#app[data-mode=openings] #setup{display:none}

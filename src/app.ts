@@ -29,6 +29,11 @@ export interface Mode {
   afterMove?(ply: Ply): void;
   /** modes with their own flow disable the built-in engine opponent */
   engineOpponent: boolean;
+  /** user may move either colour (browse / sandbox-like) */
+  freePlay?: boolean;
+  /** board is read-only */
+  viewOnly?: boolean;
+  restart?(): void;
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -52,6 +57,9 @@ export class App {
   // dom
   wrap = $('boardWrap'); visionSvg = $('vision') as unknown as SVGSVGElement; futSvg = $('futures') as unknown as SVGSVGElement;
   side = $('side');
+  quizSvg = $('quiz') as unknown as SVGSVGElement;
+  visionOverride: Level | null = null;
+  onTab?: (tab: string) => void;
 
   boot() {
     this.orient = this.prefs.side;
@@ -79,20 +87,20 @@ export class App {
   /* ───────────── state helpers ───────────── */
   viewPos(): Chess { return this.positions[this.view]; }
   atLatest() { return this.view === this.plies.length; }
-  userColor(pos = this.viewPos()): Color { return this.preset().id === 'sandbox' ? pos.turn : this.prefs.side; }
+  userColor(pos = this.viewPos()): Color { return this.mode?.freePlay || this.preset().id === 'sandbox' ? pos.turn : this.prefs.side; }
   preset() { return LEVELS.find((l) => l.id === this.prefs.opponent) ?? LEVELS[2]; }
   save() { savePrefs(this.prefs); }
-  vsSettings(): VisionSettings { const p = this.prefs; return { level: p.level, mine: p.mine, theirs: p.theirs, links: p.links, territory: p.territory, tactics: p.tactics }; }
+  vsSettings(): VisionSettings { const p = this.prefs; return { level: this.visionOverride ?? p.level, mine: p.mine, theirs: p.theirs, links: p.links, territory: p.territory, tactics: p.tactics }; }
   setPieceSet(set: string) {
     this.prefs.pieceSet = set; this.save();
     const host = $('boardHost'); host.className = `cg-host pieces-${set}`;
   }
 
   /* ───────────── game flow ───────────── */
-  newGame(fen?: string) {
+  newGame(fen?: string, orient?: Color) {
     this.tok++; this.futures?.stop();
     this.start = newGame(fen); this.plies = []; this.positions = [this.start.clone()]; this.view = 0;
-    this.orient = this.prefs.side;
+    this.orient = orient ?? this.prefs.side;
     this.ground.set({ orientation: this.orient, lastMove: undefined });
     this.syncBoard(); this.renderAll(); this.refresh();
   }
@@ -104,7 +112,7 @@ export class App {
     const pos = this.viewPos();
     const last = this.view > 0 ? this.plies[this.view - 1] : undefined;
     const lm = last && 'from' in last.move ? [makeSquare(last.move.from), makeSquare(last.move.to)] as [string, string] : undefined;
-    const canMove = this.atLatest() && !pos.isEnd() && !this.lockInput && this.isUserTurn(pos);
+    const canMove = this.atLatest() && !pos.isEnd() && !this.lockInput && !this.mode?.viewOnly && this.isUserTurn(pos);
     this.ground.set({
       fen: fenOf(pos), turnColor: pos.turn, orientation: this.orient,
       check: pos.isCheck(), lastMove: lm as never,
@@ -112,7 +120,7 @@ export class App {
       movable: { free: false, color: canMove ? pos.turn : undefined, dests: canMove ? (chessgroundDests(pos) as never) : new Map(), showDests: true, events: { after: (o: string, d: string) => void this.onGroundMove(o, d) } },
     });
   }
-  isUserTurn(pos: Chess): boolean { return this.preset().id === 'sandbox' || pos.turn === this.prefs.side; }
+  isUserTurn(pos: Chess): boolean { return !!this.mode?.freePlay || this.preset().id === 'sandbox' || pos.turn === this.prefs.side; }
 
   async onGroundMove(orig: string, dest: string) {
     const pos = this.viewPos();
@@ -177,6 +185,7 @@ export class App {
 
     // engine opponent: move first (fast), analyse afterwards
     const engineTurn = this.mode?.engineOpponent !== false && this.preset().id !== 'sandbox' && pos.turn !== this.prefs.side && this.atLatest();
+    if (this.mode?.viewOnly) { this.renderCands([], pos); return; }
     if (engineTurn) {
       const p = this.preset();
       const t0 = performance.now();
@@ -252,8 +261,8 @@ export class App {
     const d = Math.round((material(pos.board, 'white') - material(pos.board, 'black')) * 10) / 10;
     const me = this.orient, opp = opposite(me);
     const sd = (c: Color) => (c === 'white' ? d : -d);
-    $('oppLabel').textContent = this.preset().id === 'sandbox' ? (opp === 'white' ? 'White' : 'Black') : `Stockfish · ${this.preset().label.split(' · ')[0]}`;
-    $('meLabel').textContent = this.preset().id === 'sandbox' ? (me === 'white' ? 'White' : 'Black') : 'You';
+    $('oppLabel').textContent = this.mode?.id === 'openings' ? 'Opening book' : this.mode?.id === 'drill' ? 'Spot the danger' : this.preset().id === 'sandbox' ? (opp === 'white' ? 'White' : 'Black') : `Stockfish · ${this.preset().label.split(' · ')[0]}`;
+    $('meLabel').textContent = this.mode?.id === 'drill' ? (this.viewPos().turn === 'white' ? 'White to move' : 'Black to move') : this.preset().id === 'sandbox' || this.mode?.freePlay ? (me === 'white' ? 'White' : 'Black') : 'You';
     $('oppMat').textContent = sd(opp) > 0 ? `+${sd(opp)}` : '';
     $('meMat').textContent = sd(me) > 0 ? `+${sd(me)}` : '';
   }
@@ -339,11 +348,11 @@ export class App {
     if (document.getElementById('cands')) return; // already built
     this.side.innerHTML = `
       <div id="slot-mode"></div>
-      <div class="card"><div class="row-between"><h3><span class="dot"></span>Stockfish says</h3><span class="sub" id="depthLbl"></span></div>
+      <div class="card" id="card-cands"><div class="row-between"><h3><span class="dot"></span>Stockfish says</h3><span class="sub" id="depthLbl"></span></div>
         <div class="row-between" style="margin-bottom:8px"><span class="big-eval" id="bigEval">…</span><span class="sub">hover a line to preview · click to play</span></div>
         <div class="cands" id="cands"></div></div>
-      <div class="card explain"><h3><span class="dot"></span>Move explained</h3><div id="explain"></div></div>
-      <div class="card"><h3><span class="dot" style="background:var(--victim)"></span>Threat radar</h3><div class="feed" id="radar"></div></div>
+      <div class="card explain" id="card-explain"><h3><span class="dot"></span>Move explained</h3><div id="explain"></div></div>
+      <div class="card" id="card-radar"><h3><span class="dot" style="background:var(--victim)"></span>Threat radar</h3><div class="feed" id="radar"></div></div>
       <div class="card"><h3><span class="dot" style="background:var(--coop)"></span>Vision</h3>
         <div class="toggles" id="toggles"></div>
         <div class="legend">
@@ -353,7 +362,7 @@ export class App {
           <span><i style="background:var(--coop)"></i>Same colour = working together</span>
           <span style="grid-column:1/-1"><i style="background:linear-gradient(90deg,var(--killer),var(--victim))"></i>Solid arrow = your chance · dashed = their threat</span>
         </div></div>
-      <div class="card"><h3><span class="dot"></span>Game</h3><div class="hist" id="hist"></div>
+      <div class="card" id="card-game"><h3><span class="dot"></span>Game</h3><div class="hist" id="hist"></div>
         <div class="row-between" style="margin-top:10px;gap:8px;flex-wrap:wrap" id="setup"></div></div>`;
     this.renderToggles(); this.renderSetup();
   }
@@ -433,13 +442,14 @@ export class App {
   bindChrome() {
     $('btnUndo').onclick = () => { if (this.plies.length) { this.view = this.atLatest() ? this.plies.length - (this.mode?.engineOpponent !== false && this.preset().id !== 'sandbox' && this.plies.length >= 2 && this.plies[this.plies.length - 1].source === 'engine' ? 2 : 1) : this.view - 1; this.view = Math.max(0, this.view); this.plies.length = this.view; this.positions.length = this.view + 1; this.tok++; this.syncBoard(); this.renderAll(); this.refresh(); } };
     $('btnFlip').onclick = () => this.flip();
-    $('btnNew').onclick = () => this.newGame();
+    $('btnNew').onclick = () => this.mode?.id === 'train' ? this.newGame() : this.mode?.restart?.();
     document.addEventListener('keydown', (e) => {
       if ((e.target as HTMLElement).matches('input,select,textarea')) return;
       if (e.key === 'ArrowLeft') this.goto(this.view - 1);
       else if (e.key === 'ArrowRight') this.goto(this.view + 1);
       else if (e.key === 'f' || e.key === 'F') this.flip();
     });
+    document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.onclick = () => { document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); this.onTab?.(b.dataset.tab!); });
     document.querySelectorAll<HTMLButtonElement>('#level button').forEach((b) => b.onclick = () => this.setLevel(b.dataset.level as Level));
     this.side.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
@@ -474,6 +484,7 @@ export class App {
   flip() { this.orient = opposite(this.orient); this.ground.set({ orientation: this.orient }); this.renderVisionLayer(); this.renderEval(this.cache.get(fenOf(this.viewPos()))?.lines[0]); this.renderMaterial(); this.futures.stop(); }
   setLevel(l: Level) {
     this.prefs.level = l; this.save();
+    document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.onclick = () => { document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); this.onTab?.(b.dataset.tab!); });
     document.querySelectorAll<HTMLButtonElement>('#level button').forEach((b) => b.classList.toggle('on', b.dataset.level === l));
     this.renderVisionLayer();
   }
@@ -482,8 +493,11 @@ export class App {
   setMode(m: Mode) {
     this.mode?.unmount();
     this.mode = m;
+    this.setAnalysisHidden(false);
+    document.getElementById('app')!.dataset.mode = m.id;
     m.mount(this);
-    this.newGame();
   }
+  /** hide engine answers (eval, candidates, radar) – used by the Spot Drill until the reveal */
+  setAnalysisHidden(b: boolean) { document.getElementById('app')!.classList.toggle('blind', b); }
 }
 export { moveFacts, moveFromBest, legalMoves };
