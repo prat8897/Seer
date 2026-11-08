@@ -19,7 +19,7 @@ export class Engine {
   private flipSign = 1;
   private multipvSet = 1;
 
-  constructor(url = '/engine/stockfish.js') {
+  constructor(url = `${import.meta.env.BASE_URL}engine/stockfish.js`) {
     this.worker = new Worker(url);
     this.ready = new Promise((res) => {
       const onMsg = (e: MessageEvent) => {

@@ -1,3 +1,4 @@
+import { BASE } from '../base';
 /**
  * Long-press "possible futures".
  *
@@ -185,7 +186,7 @@ export class Futures {
     for (const s of sim.board.occupied) {
       const p = sim.board.get(s)!; const id = `fp${s}`;
       ids.set(s, id);
-      pieces += `<image id="${id}" href="/pieces/${set}/${p.color === 'white' ? 'w' : 'b'}${ROLE_CH[p.role]}.svg" width="100" height="100" x="0" y="0" style="transform:translate(${C(s)[0] - 50}px,${C(s)[1] - 50}px);transition:transform .7s cubic-bezier(.3,.9,.3,1),opacity .4s"/>`;
+      pieces += `<image id="${id}" href="${BASE}pieces/${set}/${p.color === 'white' ? 'w' : 'b'}${ROLE_CH[p.role]}.svg" width="100" height="100" x="0" y="0" style="transform:translate(${C(s)[0] - 50}px,${C(s)[1] - 50}px);transition:transform .7s cubic-bezier(.3,.9,.3,1),opacity .4s"/>`;
     }
     svg.innerHTML = `${veil}<g id="f-under"></g><g id="f-pieces">${pieces}</g><g id="f-over"></g>`;
     const under = svg.querySelector('#f-under')!, over = svg.querySelector('#f-over')!;
@@ -240,7 +241,7 @@ export class Futures {
       e.style.transform = `translate(${tx - 50}px,${ty - 50}px)`;
       ids.delete(mv.from); ids.set(dest, fromId);
       // promotion swap
-      if (mv.promotion) setTimeout(() => e.setAttribute('href', `/pieces/${set}/${movingColor === 'white' ? 'w' : 'b'}${ROLE_CH[mv.promotion!]}.svg`), 450);
+      if (mv.promotion) setTimeout(() => e.setAttribute('href', `${BASE}pieces/${set}/${movingColor === 'white' ? 'w' : 'b'}${ROLE_CH[mv.promotion!]}.svg`), 450);
       sim.play(mv);
       if (mv.from === subject || dest === subject) subject = dest;
       await sleep(760);

@@ -1,3 +1,4 @@
+import { BASE } from './base';
 import './styles/app.css';
 import './generated/pieces.css';
 import { createGround } from './lichess/ground';
@@ -147,7 +148,7 @@ export class App {
       box.style.cssText = 'position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(5,7,11,.7);border-radius:10px';
       const roles = ['queen', 'knight', 'rook', 'bishop'] as const;
       const ch = { queen: 'Q', knight: 'N', rook: 'R', bishop: 'B' };
-      box.innerHTML = `<div style="display:flex;gap:10px;background:#12151d;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.14)">${roles.map((r) => `<button data-r="${r}" style="width:88px;height:88px;border-radius:12px;background:rgba(255,255,255,.07)"><img src="/pieces/${this.prefs.pieceSet}/${color === 'white' ? 'w' : 'b'}${ch[r]}.svg" width="76" height="76"/></button>`).join('')}</div>`;
+      box.innerHTML = `<div style="display:flex;gap:10px;background:#12151d;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.14)">${roles.map((r) => `<button data-r="${r}" style="width:88px;height:88px;border-radius:12px;background:rgba(255,255,255,.07)"><img src="${BASE}pieces/${this.prefs.pieceSet}/${color === 'white' ? 'w' : 'b'}${ch[r]}.svg" width="76" height="76"/></button>`).join('')}</div>`;
       box.onclick = (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { box.remove(); res(b.dataset.r as never); } };
       this.wrap.appendChild(box);
     });
@@ -165,6 +166,7 @@ export class App {
     ply.expl = explainMove({ pos, move });
     this.renderAll();
     this.mode?.afterMove?.(ply);
+    if (source === 'user') window.dispatchEvent(new Event('seer:usermove'));
     this.refresh();
   }
 

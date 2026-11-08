@@ -24,7 +24,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .tabs button,.seg button{padding:7px 14px;border-radius:9px;color:var(--muted);font-weight:600;transition:.15s}
 .tabs button:hover,.seg button:hover{color:var(--text)}
 .tabs button.on{background:linear-gradient(180deg,rgba(246,217,138,.18),rgba(185,138,37,.12));color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(230,185,77,.35)}
-.top-right{margin-left:auto}
+.top-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.bmc{padding:8px 14px;border-radius:11px;font-weight:700;font-size:13px;color:#201500;text-decoration:none;background:linear-gradient(180deg,#ffe27a,#ffc83a);box-shadow:0 6px 20px -8px rgba(255,200,58,.7);white-space:nowrap}.bmc:hover{filter:brightness(1.06)}
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);padding:3px;border-radius:12px}
 .seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
 
@@ -168,3 +169,13 @@ svg.vision{transition:opacity .2s}
 #app[data-mode=drill] #card-cands,#app[data-mode=drill] #card-explain,#app[data-mode=drill] #card-game,#app[data-mode=drill] .evalbar{display:none}
 #app[data-mode=openings] #setup{display:none}
 #app[data-mode=openings][data-sub=drill] #card-cands{display:none}
+
+.modal-back{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(4,6,10,.7);backdrop-filter:blur(6px);padding:16px;animation:pop .3s both}
+.modal{width:min(440px,100%);padding:26px;border-radius:22px;background:linear-gradient(180deg,#171b26,#0e1118);border:1px solid rgba(230,185,77,.35);box-shadow:0 40px 100px -20px #000,0 0 80px -30px var(--gold);text-align:center}
+.modal h2{margin:8px 0 6px;font-size:22px}.modal p{color:var(--muted);margin:0 0 18px}
+.modal .logo{width:54px;height:54px}.modal .acts{display:flex;flex-direction:column;gap:10px}
+.modal .btn{padding:13px 16px;font-size:15px;text-decoration:none;color:var(--text);display:block}
+.modal .btn.coffee{background:linear-gradient(180deg,#ffe27a,#ffc83a);color:#201500;border:0}
+.modal .later{color:var(--dim);font-size:13px;margin-top:4px;padding:6px}
+.modal .ios{font-size:13px;color:var(--muted);background:var(--panel);padding:10px;border-radius:10px;margin-top:2px}
+@media (max-width:700px){.bmc{display:none}}

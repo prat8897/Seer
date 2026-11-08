@@ -64,3 +64,12 @@ compatible licence (AGPL-3.0 is simplest) and (b) give every user a way to get t
 licences (cburnett = GPL/CC-BY-SA; check each in `public/pieces/*`). Lichess names/logos are trademarks — don't use them.
 A typical way to monetise: open-source code, paid hosting / accounts / content (lessons, curated drills, progress sync).
 Have a lawyer confirm before launch.
+
+## Deploy (GitHub Pages) & PWA
+
+`vite.config.ts` uses `base: '/Seer/'` (repo name). Push to `main` → the workflow in `.github/workflows/pages.yml`
+builds and deploys. In the repo: **Settings → Pages → Source: GitHub Actions**. Live at https://prat8897.github.io/Seer/
+Seer is an installable PWA (manifest + service worker, works offline after the first visit). If you rename the repo,
+change `base` in `vite.config.ts`.
+
+☕ Support: https://buymeacoffee.com/prat8897
