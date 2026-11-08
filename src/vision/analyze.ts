@@ -174,9 +174,11 @@ export function analyze(pos: Chess): Vision {
         const v2 = board.get(t2);
         if (!v2 || v2.color === p.color) continue;
         const a = VALUE[v1.role], b = VALUE[v2.role];
+        const meaningful = v2.role === 'king' || (b >= 5 && (v1.role !== 'pawn' || b >= 9) && b - a >= 2);
+        if (a < b && !meaningful) break;
         if (a < b) threats.push({ kind: 'pin', attacker: sq, victims: [t1, t2], gain: b - a, color: p.color, immediate: p.color === pos.turn, note: v2.role === 'king' ? 'absolute pin' : 'relative pin' });
-        else if (a > b && v1.role !== 'king') threats.push({ kind: 'skewer', attacker: sq, victims: [t1, t2], gain: b, color: p.color, immediate: p.color === pos.turn });
-        else if (v1.role === 'king') threats.push({ kind: 'skewer', attacker: sq, victims: [t1, t2], gain: b, color: p.color, immediate: p.color === pos.turn, note: 'skewer through the king' });
+        else if (a > b && v1.role !== 'king' && a >= 5 && b >= 3) threats.push({ kind: 'skewer', attacker: sq, victims: [t1, t2], gain: b, color: p.color, immediate: p.color === pos.turn });
+        else if (v1.role === 'king' && b >= 3) threats.push({ kind: 'skewer', attacker: sq, victims: [t1, t2], gain: b, color: p.color, immediate: p.color === pos.turn, note: 'skewer through the king' });
         break;
       }
     }

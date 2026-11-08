@@ -75,3 +75,5 @@ export function pvToSan(pos: Chess, uciMoves: string[], max = 8): string[] {
   }
   return out;
 }
+
+export { chessgroundDests, chessgroundMove } from 'chessops/compat';
